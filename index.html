@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Кендама: ловушка КЕН</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #171a21;
+      --card-2: #1f242e;
+      --text: #eef1f6;
+      --muted: #98a2b3;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --danger: #ef4444;
+      --ok: #22c55e;
+      --border: #2a313e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    h1 {
+      font-size: 1.45rem;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .mode-switch {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .btn {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+    }
+
+    .btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-ken {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.55);
+      color: #fecaca;
+      font-size: 1.05rem;
+      padding: 14px 18px;
+    }
+
+    .btn-ken:hover {
+      background: rgba(239, 68, 68, 0.28);
+    }
+
+    .btn-ok {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: rgba(34, 197, 94, 0.5);
+      color: #bbf7d0;
+    }
+
+    .players-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .player-pill {
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .player-pill.current {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .player-pill.lost {
+      opacity: 0.55;
+      text-decoration: line-through;
+      border-color: var(--danger);
+    }
+
+    .letters {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 14px 0;
+    }
+
+    .letter-box {
+      height: 112px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: var(--card-2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: 0.2s;
+    }
+
+    .letter-box .char {
+      font-size: 2.6rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .letter-box .tag {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .letter-box.lit {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: var(--danger);
+      transform: translateY(-2px);
+    }
+
+    .letter-box.lit .tag {
+      color: #fca5a5;
+    }
+
+    .status {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .status.lose {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.15);
+      color: #fecaca;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .controls {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    input {
+      flex: 1;
+      min-width: 160px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+    }
+
+    .stats {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .stats strong {
+      color: var(--text);
+    }
+
+    .log {
+      display: grid;
+      gap: 6px;
+      max-height: 200px;
+      overflow-y: auto;
+      font-size: 0.88rem;
+    }
+
+    .log-item {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Кендама: слово «КЕН»</h1>
+        <p class="muted">Соберёшь К → Е → Н — проиграл раунд</p>
+      </div>
+      <button class="btn" id="soundBtn" onclick="toggleSound()">Звук: ВКЛ</button>
+    </header>
+
+    <section class="card">
+      <div class="mode-switch">
+        <button class="btn active" id="modeSolo" onclick="setMode('solo')">Соло (серия)</button>
+        <button class="btn" id="modeMulti" onclick="setMode('multi')">2+ игрока</button>
+      </div>
+
+      <div id="multiSetup" style="display:none; margin-bottom:12px;">
+        <div class="players-bar" id="playersBar"></div>
+        <div class="row" style="margin-top:0;">
+          <input id="newPlayerInput" type="text" placeholder="Добавить игрока (например: Макс)" />
+          <button class="btn" onclick="addPlayer()">Добавить</button>
+        </div>
+      </div>
+
+      <div class="status" id="statusBox">Ход: Игрок 1. Собрано букв: 0 из 3.</div>
+
+      <div class="letters">
+        <div class="letter-box" id="box0"><span class="char">К</span><span class="tag">1-я буква</span></div>
+        <div class="letter-box" id="box1"><span class="char">Е</span><span class="tag">2-я буква</span></div>
+        <div class="letter-box" id="box2"><span class="char">Н</span><span class="tag">проигрыш</span></div>
+      </div>
+
+      <div class="controls">
+        <button class="btn btn-ken" id="kenBtn" onclick="hitKen()">Попал в КЕН (+буква)</button>
+        <button class="btn btn-ok" onclick="missReset()">Промах / сброс слова</button>
+        <button class="btn" onclick="nextTurn()">Следующий ход</button>
+      </div>
+
+      <div class="row">
+        <button class="btn" onclick="resetRound()">Новый раунд</button>
+        <button class="btn" onclick="resetStats()">Сбросить рекорды</button>
+      </div>
+
+      <div class="stats">
+        <span>Текущая серия: <strong id="streakVal">0</strong></span>
+        <span>Лучшая серия: <strong id="bestVal">0</strong></span>
+        <span>Проигрышей «КЕН»: <strong id="lossesVal">0</strong></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 style="font-size:1rem; margin-bottom:10px;">Журнал попыток</h2>
+      <div class="log" id="logBox"></div>
+    </section>
+  </div>
+
+  <script>
+    const KEY = "kendama_ken_trap_v1";
+    const WORD = ["К", "Е", "Н"];
+
+    const defaultState = {
+      mode: "solo",
+      sound: true,
+      players: [
+        { name: "Игрок 1", letters: 0, lost: false },
+        { name: "Игрок 2", letters: 0, lost: false }
+      ],
+      activeIdx: 0,
+      soloLetters: 0,
+      soloLost: false,
+      streak: 0,
+      best: 0,
+      losses: 0,
+      log: []
+    };
+
+    let state = load();
+
+    function load() {
+      try {
+        const d = JSON.parse(localStorage.getItem(KEY));
+        return { ...defaultState, ...(d || {}) };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function save() {
+      localStorage.setItem(KEY, JSON.stringify(state));
+    }
+
+    function beep(freq, duration = 140) {
+      if (!state.sound) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = freq;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, duration);
+      } catch {}
+    }
+
+    function pushLog(text) {
+      state.log.unshift(text);
+      state.log = state.log.slice(0, 30);
+    }
+
+    function toggleSound() {
+      state.sound = !state.sound;
+      save();
+      render();
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      save();
+      render();
+    }
+
+    function addPlayer() {
+      const inp = document.getElementById("newPlayerInput");
+      const name = inp.value.trim();
+      if (!name) return;
+      state.players.push({ name, letters: 0, lost: false });
+      inp.value = "";
+      pushLog(`Добавлен игрок: ${name}`);
+      save();
+      render();
+    }
+
+    function getCurrentLetters() {
+      if (state.mode === "solo") return state.soloLetters;
+      const p = state.players[state.activeIdx];
+      return p ? p.letters : 0;
+    }
+
+    function isLost() {
+      if (state.mode === "solo") return state.soloLost;
+      const p = state.players[state.activeIdx];
+      return p ? p.lost : false;
+    }
+
+    function hitKen() {
+      if (isLost()) return;
+
+      if (state.mode === "solo") {
+        state.soloLetters = Math.min(3, state.soloLetters + 1);
+        const wordSoFar = WORD.slice(0, state.soloLetters).join("");
+        if (state.soloLetters >= 3) {
+          state.soloLost = true;
+          state.losses += 1;
+          state.streak = 0;
+          beep(190, 320);
+          pushLog(`ПРОИГРЫШ! Собрано слово «КЕН» (соло).`);
+        } else {
+          state.streak += 1;
+          if (state.streak > state.best) state.best = state.streak;
+          beep(440 + state.soloLetters * 90, 120);
+          pushLog(`КЕН: ${wordSoFar} (серия ${state.streak})`);
+        }
+      } else {
+        const p = state.players[state.activeIdx];
+        p.letters = Math.min(3, p.letters + 1);
+        const wordSoFar = WORD.slice(0, p.letters).join("");
+        if (p.letters >= 3) {
+          p.lost = true;
+          state.losses += 1;
+          state.streak = 0;
+          beep(190, 320);
+          pushLog(`ПРОИГРЫШ! ${p.name} собрал «КЕН» и выбыл.`);
+          const alive = state.players.filter(x => !x.lost);
+          if (alive.length === 1) {
+            pushLog(`Победитель раунда: ${alive[0].name}!`);
+          }
+        } else {
+          state.streak += 1;
+          if (state.streak > state.best) state.best = state.streak;
+          beep(440 + p.letters * 90, 120);
+          pushLog(`${p.name} собрал «${wordSoFar}»`);
+          advanceAlivePlayer();
+        }
+      }
+
+      save();
+      render();
+    }
+
+    function missReset() {
+      if (state.mode === "solo") {
+        state.soloLetters = 0;
+        state.soloLost = false;
+        pushLog("Соло: слово сброшено после промаха.");
+      } else {
+        const p = state.players[state.activeIdx];
+        if (p && !p.lost) {
+          p.letters = 0;
+          pushLog(`${p.name}: слово сброшено.`);
+          advanceAlivePlayer();
+        }
+      }
+      beep(300, 90);
+      save();
+      render();
+    }
+
+    function advanceAlivePlayer() {
+      const n = state.players.length;
+      for (let i = 1; i <= n; i++) {
+        const idx = (state.activeIdx + i) % n;
+        if (!state.players[idx].lost) {
+          state.activeIdx = idx;
+          return;
+        }
+      }
+    }
+
+    function nextTurn() {
+      if (state.mode === "multi") {
+        advanceAlivePlayer();
+        save();
+        render();
+      }
+    }
+
+    function resetRound() {
+      state.soloLetters = 0;
+      state.soloLost = false;
+      state.players.forEach(p => { p.letters = 0; p.lost = false; });
+      state.activeIdx = 0;
+      pushLog("Новый раунд начат.");
+      save();
+      render();
+    }
+
+    function resetStats() {
+      state.streak = 0;
+      state.best = 0;
+      state.losses = 0;
+      state.log = [];
+      resetRound();
+    }
+
+    function render() {
+      document.getElementById("soundBtn").textContent = `Звук: ${state.sound ? "ВКЛ" : "ВЫКЛ"}`;
+      document.getElementById("modeSolo").classList.toggle("active", state.mode === "solo");
+      document.getElementById("modeMulti").classList.toggle("active", state.mode === "multi");
+      document.getElementById("multiSetup").style.display = state.mode === "multi" ? "block" : "none";
+
+      const bar = document.getElementById("playersBar");
+      bar.innerHTML = "";
+      state.players.forEach((p, idx) => {
+        const el = document.createElement("button");
+        el.className = "player-pill" + (idx === state.activeIdx ? " current" : "") + (p.lost ? " lost" : "");
+        el.textContent = `${p.name} [${WORD.slice(0, p.letters).join("") || "—"}]`;
+        el.onclick = () => { state.activeIdx = idx; save(); render(); };
+        bar.appendChild(el);
+      });
+
+      const letters = getCurrentLetters();
+      const lost = isLost();
+
+      [0, 1, 2].forEach(i => {
+        document.getElementById("box" + i).classList.toggle("lit", i < letters);
+      });
+
+      const status = document.getElementById("statusBox");
+      status.classList.toggle("lose", lost);
+
+      if (state.mode === "solo") {
+        status.textContent = lost
+          ? "Проигрыш! Ты собрал «КЕН». Нажми «Новый раунд»."
+          : `Соло-режим: собрано ${letters} из 3 букв (${WORD.slice(0, letters).join("") || "пусто"}).`;
+      } else {
+        const p = state.players[state.activeIdx];
+        const alive = state.players.filter(x => !x.lost);
+        if (alive.length <= 1 && alive[0]) {
+          status.textContent = `Раунд окончен! Победитель: ${alive[0].name}.`;
+        } else if (p) {
+          status.textContent = lost
+            ? `${p.name} выбыл (собрал «КЕН»).`
+            : `Ход: ${p.name} — собрано ${letters} из 3 букв.`;
+        }
+      }
+
+      document.getElementById("kenBtn").disabled = lost;
+      document.getElementById("streakVal").textContent = state.streak;
+      document.getElementById("bestVal").textContent = state.best;
+      document.getElementById("lossesVal").textContent = state.losses;
+
+      const logBox = document.getElementById("logBox");
+      logBox.innerHTML = state.log.length
+        ? state.log.map(line => `<div class="log-item">${escapeHtml(line)}</div>`).join("")
+        : `<div class="muted">Пока пусто.</div>`;
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    render();
+  </script>
+</body>
+</html>
